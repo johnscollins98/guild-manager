@@ -9,7 +9,8 @@ const categoryDetails: Record<GuildIssue['category'], { heading: string; emoji: 
   duplicate: { heading: 'Duplicate matches', emoji: '👥' },
   'missing-gw2': { heading: 'Missing from GW2', emoji: '🎮' },
   'missing-discord': { heading: 'Missing from Discord', emoji: '💬' },
-  invited: { heading: 'Overdue invitations', emoji: '✉️' }
+  invited: { heading: 'Invited members', emoji: '✉️' },
+  pending: { heading: 'Pending members', emoji: '⏳' }
 };
 
 @Service()
