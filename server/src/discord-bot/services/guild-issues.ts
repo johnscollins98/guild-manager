@@ -1,5 +1,5 @@
 import { Service } from 'typedi';
-import { DiscordMemberDTO, GW2Rank, WarningDTO } from '../../dtos';
+import { DiscordMemberDTO, GW2Rank } from '../../dtos';
 import { GW2MemberResponseDTO } from '../../dtos/gw2/gw2-member-response-dto';
 import { MemberAssociation } from '../../models/member-association.model';
 import { DiscordApiFactory } from '../../services/discord/api-factory';

@@ -45,9 +45,9 @@ export default class IssuesCommand implements Command {
     let embed = this.createEmbed(issues.length);
     let fieldCount = 0;
 
-    for (const [category, categoryIssues] of grouped) {
+    for (const [category, categoryIssues] of Array.from(grouped.entries())) {
       const { heading, emoji } = categoryDetails[category];
-      let remaining = categoryIssues.map(issue => `**${issue.title}**\n${issue.details}`);
+      const remaining = categoryIssues.map(issue => `**${issue.title}**\n${issue.details}`);
       let part = 1;
 
       while (remaining.length > 0) {
@@ -86,7 +86,9 @@ export default class IssuesCommand implements Command {
   private createEmbed(issueCount: number) {
     return new EmbedBuilder()
       .setTitle(`Guild issues (${issueCount})`)
-      .setDescription('Review each category and follow the suggested action to resolve the roster issue.')
+      .setDescription(
+        'Review each category and follow the suggested action to resolve the roster issue.'
+      )
       .setColor(0xe8a838);
   }
 }
