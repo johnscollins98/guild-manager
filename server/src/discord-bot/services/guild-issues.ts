@@ -59,20 +59,15 @@ export class GuildIssues {
         ? `<@${member.discordId}>`
         : (member.memberId ?? member.discordName ?? member.accountName);
       const ageInDays = Math.floor(member.joinDate.diffNow('days').days * -1);
-      const detailParts = [
-        member.memberId
-          ? `GW2 account: ${member.memberId} (rank ${member.rank ?? 'unknown'})`
-          : undefined,
-        member.discordId ? `Discord: <@${member.discordId}>` : undefined,
-        `Joined ${ageInDays} days ago`,
-        member.roles[0] ? `Current top role: ${member.roles[0].name}` : undefined
-      ].filter((detail): detail is string => !!detail);
+      const account = member.memberId ? `GW2 ${member.memberId} (${member.rank ?? '?'})` : '';
+      const discord = member.discordId ? `<@${member.discordId}>` : '';
+      const currentRole = member.roles[0]?.name;
 
       if (member.issues.unmatchingRoles) {
         issues.push({
           category: 'role',
           title: `${identity} has a role that does not match their GW2 rank`,
-          details: `${detailParts.join('. ')}. Set the Discord role to ${member.rank ?? 'the GW2 rank'}.`
+          details: `${account} ${discord}: role ${currentRole ?? 'none'}, expected ${member.rank ?? 'GW2 rank'}. Update the Discord role.`
         });
       }
       if (member.issues.duplicateMatch) {
@@ -80,35 +75,35 @@ export class GuildIssues {
         issues.push({
           category: 'duplicate',
           title: `${member.memberId ?? identity} matches multiple Discord members`,
-          details: `${detailParts.join('. ')}. Candidates: ${matches ?? 'unknown'}. Associate the correct account in the roster.`
+          details: `${account} matches ${matches ?? 'multiple Discord users'}. Associate the correct account in the roster.`
         });
       }
       if (member.issues.missingDiscord) {
         issues.push({
           category: 'missing-discord',
           title: `${member.memberId ?? identity} has no Discord match`,
-          details: `${detailParts.join('. ')}. Confirm their account name, associate them manually, or remove them from the GW2 guild.`
+          details: `${account} joined ${ageInDays} days ago. Confirm their account name, associate them, or remove them from GW2.`
         });
       }
       if (member.issues.missingGW2) {
         issues.push({
           category: 'missing-gw2',
           title: `${identity} has no GW2 membership`,
-          details: `${detailParts.join('. ')}. Invite them in-game if they belong in the guild, or remove them from Discord if appropriate.`
+          details: `${discord} joined ${ageInDays} days ago without a GW2 match. Invite in-game or remove from Discord.`
         });
       }
       if (member.issues.invited) {
         issues.push({
           category: 'invited',
           title: `${member.memberId ?? identity} is still marked Invited`,
-          details: `${detailParts.join('. ')}. ${member.issues.overAWeek ? 'This invitation is over a week old. ' : ''}Add the member in-game and update their rank, or remove the invitation if it is no longer needed.`
+          details: `${account} joined ${ageInDays} days ago${member.issues.overAWeek ? ' (over a week)' : ''}. Invite in-game and update their rank, or remove the invitation.`
         });
       }
       if (member.issues.pending) {
         issues.push({
           category: 'pending',
           title: `${identity} still has the Pending role`,
-          details: `${detailParts.join('. ')}. Assign the correct guild role after inviting them in-game.`
+          details: `${discord} joined ${ageInDays} days ago. Invite them in-game and assign their guild role.`
         });
       }
       return issues;
