@@ -66,7 +66,7 @@ export class GuildIssues {
         issues.push({
           category: 'role',
           title: '',
-          details: `${identity} — GW2 ${member.rank ?? '?'} / Discord ${currentRole ?? 'none'}`
+          details: `${identity} — GW2 Rank: ${member.rank ?? '?'} · Discord Role: ${currentRole ?? 'none'}`
         });
       }
       if (member.issues.duplicateMatch) {
@@ -81,14 +81,14 @@ export class GuildIssues {
         issues.push({
           category: 'missing-discord',
           title: '',
-          details: `${member.memberId ?? identity} — GW2 ${member.rank ?? '?'} · joined ${joined}`
+          details: `${member.memberId ?? identity} — Rank: ${member.rank ?? '?'} · joined ${joined}`
         });
       }
       if (member.issues.missingGW2) {
         issues.push({
           category: 'missing-gw2',
           title: '',
-          details: `${identity} — Discord ${currentRole ?? 'none'} · joined ${joined}`
+          details: `${identity} — Role: ${currentRole ?? 'none'} · joined ${joined}`
         });
       }
       if (member.issues.invited) {
@@ -105,7 +105,7 @@ export class GuildIssues {
         issues.push({
           category: 'pending',
           title: '',
-          details: `${identity} · Discord ${currentRole ?? 'none'} · joined ${joined}`
+          details: `${identity} · Role: ${currentRole ?? 'none'} · joined ${joined}`
         });
       }
       return issues;
