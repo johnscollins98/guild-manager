@@ -15,7 +15,7 @@ export class DiscordMemberFormatter {
     return members.map(member => this.formatMember(member, roles, validRoles));
   }
 
-  private formatMember(
+  formatMember(
     member: DiscordMember,
     roles: DiscordRole[],
     validRoles: string[]
