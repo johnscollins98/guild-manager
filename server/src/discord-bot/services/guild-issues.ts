@@ -58,7 +58,8 @@ export class GuildIssues {
       const identity = member.discordId
         ? `<@${member.discordId}>`
         : (member.memberId ?? member.discordName ?? member.accountName);
-      const ageInDays = Math.floor(member.joinDate.diffNow('days').days * -1);
+      const joinedTimestamp = Math.floor(member.joinDate.toSeconds());
+      const joined = `<t:${joinedTimestamp}:d>`;
       const currentRole = member.roles[0]?.name;
 
       if (member.issues.unmatchingRoles) {
@@ -80,14 +81,14 @@ export class GuildIssues {
         issues.push({
           category: 'missing-discord',
           title: '',
-          details: `${member.memberId ?? identity} — GW2 ${member.rank ?? '?'} · joined ${ageInDays}d ago`
+          details: `${member.memberId ?? identity} — GW2 ${member.rank ?? '?'} · joined ${joined}`
         });
       }
       if (member.issues.missingGW2) {
         issues.push({
           category: 'missing-gw2',
           title: '',
-          details: `${identity} — Discord ${currentRole ?? 'none'} · joined ${ageInDays}d ago`
+          details: `${identity} — Discord ${currentRole ?? 'none'} · joined ${joined}`
         });
       }
       if (member.issues.invited) {
@@ -97,14 +98,14 @@ export class GuildIssues {
         issues.push({
           category: 'invited',
           title: '',
-          details: `${invitedIdentity} · joined ${ageInDays}d ago${member.issues.overAWeek ? ' · over 7d' : ''}`
+          details: `${invitedIdentity} · joined ${joined}${member.issues.overAWeek ? ' · over 7d' : ''}`
         });
       }
       if (member.issues.pending) {
         issues.push({
           category: 'pending',
           title: '',
-          details: `${identity} · Discord ${currentRole ?? 'none'} · joined ${ageInDays}d ago`
+          details: `${identity} · Discord ${currentRole ?? 'none'} · joined ${joined}`
         });
       }
       return issues;
