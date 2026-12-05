@@ -47,14 +47,14 @@ export default class IssuesCommand implements Command {
 
     for (const [category, categoryIssues] of Array.from(grouped.entries())) {
       const { heading, emoji } = categoryDetails[category];
-      const remaining = categoryIssues.map(issue => `**${issue.title}**\n${issue.details}`);
+      const remaining = categoryIssues.map(issue => issue.details);
       let part = 1;
 
       while (remaining.length > 0) {
         let value = '';
         while (remaining.length > 0) {
           const next = remaining[0] ?? '';
-          const candidate = value ? `${value}\n\n${next}` : next;
+          const candidate = value ? `${value}\n${next}` : next;
           if (candidate.length > 1024) {
             if (value) break;
             value = `${next.slice(0, 1000)}…`;
