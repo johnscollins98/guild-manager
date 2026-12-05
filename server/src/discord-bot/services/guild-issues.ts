@@ -2,13 +2,13 @@ import { Service } from 'typedi';
 import { DiscordMemberDTO, GW2Rank } from '../../dtos';
 import { GW2MemberResponseDTO } from '../../dtos/gw2/gw2-member-response-dto';
 import { MemberAssociation } from '../../models/member-association.model';
+import { Manager } from '../../server';
 import { DiscordApiFactory } from '../../services/discord/api-factory';
-import { DiscordMemberFormatter } from '../../services/discord/member-formatter';
 import { IDiscordGuildApi } from '../../services/discord/guild-api';
+import { DiscordMemberFormatter } from '../../services/discord/member-formatter';
 import { generateGW2RosterRecords, getExcessDiscordRecords } from '../../services/guild-roster';
 import { GW2ApiFactory } from '../../services/gw2/api-factory';
 import { IGW2GuildApi } from '../../services/gw2/guild-api';
-import { Manager } from '../../server';
 import WarningsRepository from '../../services/repositories/warnings-repository';
 
 export interface GuildIssue {
@@ -33,14 +33,15 @@ export class GuildIssues {
   }
 
   async getIssues(): Promise<GuildIssue[]> {
-    const [gw2Members, rawDiscordMembers, discordRoles, associations, ranks, warnings] = await Promise.all([
-      this.gw2GuildApi.getMembers(),
-      this.discordGuildApi.getMembers(),
-      this.discordGuildApi.getRoles(),
-      Manager.getRepository(MemberAssociation).find(),
-      this.gw2GuildApi.getRanks(),
-      this.warningsRepository.getAllWhereGivenToIncludes(undefined)
-    ]);
+    const [gw2Members, rawDiscordMembers, discordRoles, associations, ranks, warnings] =
+      await Promise.all([
+        this.gw2GuildApi.getMembers(),
+        this.discordGuildApi.getMembers(),
+        this.discordGuildApi.getRoles(),
+        Manager.getRepository(MemberAssociation).find(),
+        this.gw2GuildApi.getRanks(),
+        this.warningsRepository.getAllWhereGivenToIncludes(undefined)
+      ]);
     const discordMembers = this.formatDiscordMembers(rawDiscordMembers, discordRoles, ranks);
     const associationByGw2 = new Map(associations.map(a => [a.gw2AccountName, a.discordAccountId]));
     const rosterMembers: GW2MemberResponseDTO[] = gw2Members.map(member => ({
@@ -48,16 +49,20 @@ export class GuildIssues {
       discordId: associationByGw2.get(member.name) ?? null
     }));
     const guildMembers = generateGW2RosterRecords(rosterMembers, discordMembers, ranks, warnings);
-    const roster = guildMembers.concat(getExcessDiscordRecords(guildMembers, discordMembers, warnings));
+    const roster = guildMembers.concat(
+      getExcessDiscordRecords(guildMembers, discordMembers, warnings)
+    );
 
     return roster.flatMap(member => {
       const issues: GuildIssue[] = [];
       const identity = member.discordId
         ? `<@${member.discordId}>`
-        : member.memberId ?? member.discordName ?? member.accountName;
+        : (member.memberId ?? member.discordName ?? member.accountName);
       const ageInDays = Math.floor(member.joinDate.diffNow('days').days * -1);
       const detailParts = [
-        member.memberId ? `GW2 account: ${member.memberId} (rank ${member.rank ?? 'unknown'})` : undefined,
+        member.memberId
+          ? `GW2 account: ${member.memberId} (rank ${member.rank ?? 'unknown'})`
+          : undefined,
         member.discordId ? `Discord: <@${member.discordId}>` : undefined,
         `Joined ${ageInDays} days ago`,
         member.roles[0] ? `Current top role: ${member.roles[0].name}` : undefined

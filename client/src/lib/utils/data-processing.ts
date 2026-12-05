@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon';
+import { type DateTime } from 'luxon';
 import { type GW2Rank } from 'server';
 export { generateGW2RosterRecords, getExcessDiscordRecords } from 'server';
 

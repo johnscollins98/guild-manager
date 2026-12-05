@@ -116,7 +116,9 @@ export const getExcessDiscordRecords = (
   warnings: WarningDTO[]
 ): GuildRosterRecord[] => {
   return discordMembers
-    .filter(discordMember => !matchedRecords.some(record => record.discordName === discordMember.name))
+    .filter(
+      discordMember => !matchedRecords.some(record => record.discordName === discordMember.name)
+    )
     .map(discordMember => {
       const missingGW2 = !discordMember.roles.find(r => r.name === 'Bots');
       const joinDate = DateTime.fromISO(discordMember.joined, { zone: 'utc' });
