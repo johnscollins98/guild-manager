@@ -56,15 +56,12 @@ export const generateGW2RosterRecords = (
     const rank = gw2Member.rank;
     const rankImage = ranks.find(r => r.id === rank)?.icon;
     const joinDate = DateTime.fromISO(gw2Member.joined, { zone: 'utc' });
-    const testName = accountName.toLowerCase();
-    const regex = new RegExp(`(?:^|[^a-z])(${testName})(?:$|[^a-z])`, 'ig');
-
     const matchingDiscordMembers = gw2Member.discordId
       ? discordMembers.filter(
           (member): member is DiscordMemberDTO & { id: string } => member.id === gw2Member.discordId
         )
       : discordNames
-          .filter(member => member.name?.match(regex))
+          .filter(member => discordNameIncludesAccountName(member.name, accountName))
           .map(member => discordMembers.find(discordMember => discordMember.id === member.id))
           .filter((member): member is DiscordMemberDTO & { id: string } => !!member?.id);
 
@@ -108,6 +105,23 @@ export const generateGW2RosterRecords = (
       }
     };
   });
+};
+
+/** Keep nickname matching consistent with the issue and roster matching rules. */
+export const discordNameIncludesAccountName = (
+  discordName: string | undefined,
+  accountName: string
+): boolean => {
+  if (!discordName) return false;
+  const normalizedName = discordName
+    .normalize('NFKC')
+    .replace(
+      /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g,
+      ''
+    );
+  const escapedAccountName = accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(?:^|[^a-z])(${escapedAccountName})(?:$|[^a-z])`, 'i');
+  return regex.test(normalizedName);
 };
 
 export const getExcessDiscordRecords = (
