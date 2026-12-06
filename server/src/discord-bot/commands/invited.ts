@@ -137,8 +137,7 @@ export default class InvitedCommand implements Command {
 
     const roles = await guild.roles.fetch();
     const rankRole = roles.find(role => role.name.toLowerCase() === rank.toLowerCase());
-    if (!rankRole) throw new Error(`No Discord role was found for GW2 rank “${rank}”.`);
-    return rankRole;
+    return rankRole ?? invitedRole; // Fallback to the Invited role if no specific rank role is found.
   }
 
   private async fetchWelcomeChannel(
