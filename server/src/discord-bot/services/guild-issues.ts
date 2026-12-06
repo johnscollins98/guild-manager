@@ -1,14 +1,13 @@
 import { Service } from 'typedi';
 import { DiscordMemberDTO, GW2Rank } from '../../dtos';
 import { GW2MemberResponseDTO } from '../../dtos/gw2/gw2-member-response-dto';
-import { MemberAssociation } from '../../models/member-association.model';
-import { Manager } from '../../server';
 import { DiscordApiFactory } from '../../services/discord/api-factory';
 import { IDiscordGuildApi } from '../../services/discord/guild-api';
 import { DiscordMemberFormatter } from '../../services/discord/member-formatter';
 import { generateGW2RosterRecords, getExcessDiscordRecords } from '../../services/guild-roster';
 import { GW2ApiFactory } from '../../services/gw2/api-factory';
 import { IGW2GuildApi } from '../../services/gw2/guild-api';
+import { MemberAssociationRepository } from '../../services/repositories/member-association-repository';
 import WarningsRepository from '../../services/repositories/warnings-repository';
 
 export interface GuildIssue {
@@ -26,7 +25,8 @@ export class GuildIssues {
     discordApiFactory: DiscordApiFactory,
     gw2ApiFactory: GW2ApiFactory,
     private readonly memberFormatter: DiscordMemberFormatter,
-    private readonly warningsRepository: WarningsRepository
+    private readonly warningsRepository: WarningsRepository,
+    private readonly memberAssociationRepository: MemberAssociationRepository
   ) {
     this.discordGuildApi = discordApiFactory.guildApi();
     this.gw2GuildApi = gw2ApiFactory.guildApi();
@@ -38,7 +38,7 @@ export class GuildIssues {
         this.gw2GuildApi.getMembers(),
         this.discordGuildApi.getMembers(),
         this.discordGuildApi.getRoles(),
-        Manager.getRepository(MemberAssociation).find(),
+        this.memberAssociationRepository.getAll(),
         this.gw2GuildApi.getRanks(),
         this.warningsRepository.getAllWhereGivenToIncludes(undefined)
       ]);
