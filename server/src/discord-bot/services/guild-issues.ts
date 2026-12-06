@@ -10,10 +10,16 @@ import { IGW2GuildApi } from '../../services/gw2/guild-api';
 import { MemberAssociationRepository } from '../../services/repositories/member-association-repository';
 import WarningsRepository from '../../services/repositories/warnings-repository';
 
-export interface GuildIssue {
-  category: 'role' | 'duplicate' | 'missing-gw2' | 'missing-discord' | 'invited' | 'pending';
-  details: string;
-}
+export const guildIssueCategories = [
+  'role',
+  'duplicate',
+  'missing-gw2',
+  'missing-discord',
+  'invited',
+  'pending'
+] as const;
+export type GuildIssueCategory = (typeof guildIssueCategories)[number];
+export type GuildIssuesByCategory = Record<GuildIssueCategory, string[]>;
 
 @Service()
 export class GuildIssues {
@@ -31,7 +37,7 @@ export class GuildIssues {
     this.gw2GuildApi = gw2ApiFactory.guildApi();
   }
 
-  async getIssues(): Promise<GuildIssue[]> {
+  async getIssues(): Promise<GuildIssuesByCategory> {
     const [gw2Members, rawDiscordMembers, discordRoles, associations, ranks, warnings] =
       await Promise.all([
         this.gw2GuildApi.getMembers(),
@@ -52,8 +58,15 @@ export class GuildIssues {
       getExcessDiscordRecords(guildMembers, discordMembers, warnings)
     );
 
-    return roster.flatMap(member => {
-      const issues: GuildIssue[] = [];
+    const issues: GuildIssuesByCategory = {
+      role: [],
+      duplicate: [],
+      'missing-gw2': [],
+      'missing-discord': [],
+      invited: [],
+      pending: []
+    };
+    roster.forEach(member => {
       const identity = member.discordId
         ? `<@${member.discordId}>`
         : (member.memberId ?? member.discordName ?? member.accountName);
@@ -62,47 +75,39 @@ export class GuildIssues {
       const currentRole = member.roles[0]?.name;
 
       if (member.issues.unmatchingRoles) {
-        issues.push({
-          category: 'role',
-          details: `${identity} — GW2 Rank: ${member.rank ?? '?'} · Discord Role: ${currentRole ?? 'none'}`
-        });
+        issues.role.push(
+          `${identity} — GW2 Rank: ${member.rank ?? '?'} · Discord Role: ${currentRole ?? 'none'}`
+        );
       }
       if (member.issues.duplicateMatch) {
         const matches = member.matchingDiscordMembers?.map(match => `<@${match.id}>`).join(', ');
-        issues.push({
-          category: 'duplicate',
-          details: `${member.memberId ?? identity} — ${matches ?? 'Discord candidates unknown'}`
-        });
+        issues.duplicate.push(
+          `${member.memberId ?? identity} — ${matches ?? 'Discord candidates unknown'}`
+        );
       }
       if (member.issues.missingDiscord) {
-        issues.push({
-          category: 'missing-discord',
-          details: `${member.memberId ?? identity} — Rank: ${member.rank ?? '?'} · joined ${joined}`
-        });
+        issues['missing-discord'].push(
+          `${member.memberId ?? identity} — Rank: ${member.rank ?? '?'} · joined ${joined}`
+        );
       }
       if (member.issues.missingGW2) {
-        issues.push({
-          category: 'missing-gw2',
-          details: `${identity} — Role: ${currentRole ?? 'none'} · joined ${joined}`
-        });
+        issues['missing-gw2'].push(
+          `${identity} — Role: ${currentRole ?? 'none'} · joined ${joined}`
+        );
       }
       if (member.issues.invited) {
         const invitedIdentity = member.discordId
           ? `<@${member.discordId}>`
           : (member.memberId ?? member.accountName);
-        issues.push({
-          category: 'invited',
-          details: `${invitedIdentity} · joined ${joined}${member.issues.overAWeek ? ' · over 7d' : ''}`
-        });
+        issues.invited.push(
+          `${invitedIdentity} · joined ${joined}${member.issues.overAWeek ? ' · over 7d' : ''}`
+        );
       }
       if (member.issues.pending) {
-        issues.push({
-          category: 'pending',
-          details: `${identity} · Role: ${currentRole ?? 'none'} · joined ${joined}`
-        });
+        issues.pending.push(`${identity} · Role: ${currentRole ?? 'none'} · joined ${joined}`);
       }
-      return issues;
     });
+    return issues;
   }
 
   private formatDiscordMembers(

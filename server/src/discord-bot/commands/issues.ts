@@ -2,9 +2,9 @@ import { ChatInputCommandInteraction, EmbedBuilder, SlashCommandBuilder } from '
 import { Service } from 'typedi';
 import { Permission } from '../../dtos';
 import { Command } from '../command-gatherer';
-import { GuildIssue, GuildIssues } from '../services/guild-issues';
+import { GuildIssueCategory, GuildIssues, guildIssueCategories } from '../services/guild-issues';
 
-const categoryDetails: Record<GuildIssue['category'], { heading: string; emoji: string }> = {
+const categoryDetails: Record<GuildIssueCategory, { heading: string; emoji: string }> = {
   role: { heading: 'Role mismatches', emoji: '🎭' },
   duplicate: { heading: 'Duplicate matches', emoji: '👥' },
   'missing-gw2': { heading: 'Missing from GW2', emoji: '🎮' },
@@ -28,67 +28,54 @@ export default class IssuesCommand implements Command {
   }
 
   async execute(interaction: ChatInputCommandInteraction) {
-    const issues = await this.guildIssues.getIssues();
-    if (!issues.length) {
+    const groupedIssues = await this.guildIssues.getIssues();
+    const issueCount = guildIssueCategories.reduce(
+      (count, category) => count + groupedIssues[category].length,
+      0
+    );
+    if (!issueCount) {
       await interaction.editReply({ content: 'No guild roster issues found.' });
       return;
     }
 
-    const grouped = new Map<GuildIssue['category'], GuildIssue[]>();
-    for (const issue of issues) {
-      const group = grouped.get(issue.category) ?? [];
-      group.push(issue);
-      grouped.set(issue.category, group);
-    }
-
-    const embeds: EmbedBuilder[] = [];
-    let embed = this.createEmbed(issues.length);
-    let fieldCount = 0;
-
-    for (const [category, categoryIssues] of Array.from(grouped.entries())) {
-      const { heading, emoji } = categoryDetails[category];
-      const remaining = categoryIssues.map(issue => issue.details);
-      let part = 1;
-
-      while (remaining.length > 0) {
-        let value = '';
-        while (remaining.length > 0) {
-          const next = remaining[0] ?? '';
-          const candidate = value ? `${value}\n${next}` : next;
-          if (candidate.length > 1024) {
-            if (value) break;
-            value = `${next.slice(0, 1000)}…`;
-            remaining.shift();
-            break;
-          }
-          value = candidate;
-          remaining.shift();
-        }
-
-        if (fieldCount === 25) {
-          embeds.push(embed);
-          embed = this.createEmbed(issues.length);
-          fieldCount = 0;
-        }
-        embed.addFields({
-          name: `${emoji} ${heading}${part > 1 ? ` (continued ${part})` : ''}`,
-          value
-        });
-        fieldCount += 1;
-        part += 1;
-      }
-    }
-
-    embeds.push(embed);
+    const embeds = this.createEmbeds(groupedIssues, issueCount);
     await interaction.editReply({ embeds });
   }
 
-  private createEmbed(issueCount: number) {
-    return new EmbedBuilder()
-      .setTitle(`Guild issues (${issueCount})`)
-      .setDescription(
-        'Review each category and follow the suggested action to resolve the roster issue.'
-      )
-      .setColor(0xe8a838);
+  private createEmbeds(issues: Record<GuildIssueCategory, string[]>, issueCount: number) {
+    const fields = guildIssueCategories.flatMap(category => {
+      const lines = issues[category];
+      if (!lines.length) return [];
+      const { heading, emoji } = categoryDetails[category];
+      return chunkLines(lines).map((value, index) => ({
+        name: `${emoji} ${heading}${index ? ' (continued)' : ''}`,
+        value
+      }));
+    });
+
+    const embeds: EmbedBuilder[] = [];
+    for (let index = 0; index < fields.length; index += 25) {
+      embeds.push(
+        new EmbedBuilder()
+          .setTitle(`Guild issues (${issueCount})`)
+          .setColor(0xe8a838)
+          .addFields(fields.slice(index, index + 25))
+      );
+    }
+    return embeds;
   }
 }
+
+const chunkLines = (lines: string[]): string[] => {
+  const chunks: string[] = [];
+  let chunk = '';
+  for (const line of lines) {
+    if (chunk && `${chunk}\n${line}`.length > 1024) {
+      chunks.push(chunk);
+      chunk = '';
+    }
+    chunk = chunk ? `${chunk}\n${line}` : line.slice(0, 1024);
+  }
+  if (chunk) chunks.push(chunk);
+  return chunks;
+};
