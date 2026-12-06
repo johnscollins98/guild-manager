@@ -3,7 +3,9 @@ import { DiscordMemberDTO, GW2Rank } from '../../dtos';
 import { GW2MemberResponseDTO } from '../../dtos/gw2/gw2-member-response-dto';
 import { DiscordApiFactory } from '../../services/discord/api-factory';
 import { IDiscordGuildApi } from '../../services/discord/guild-api';
-import { DiscordMemberFormatter } from '../../services/discord/member-formatter';
+import { DiscordMember } from '../../dtos/discord/discord-member';
+import { DiscordRole } from '../../dtos/discord/discord-role';
+import { formatDiscordMember } from '../../services/discord/member-formatter-utils';
 import { generateGW2RosterRecords, getExcessDiscordRecords } from '../../services/guild-roster';
 import { GW2ApiFactory } from '../../services/gw2/api-factory';
 import { IGW2GuildApi } from '../../services/gw2/guild-api';
@@ -29,7 +31,6 @@ export class GuildIssues {
   constructor(
     discordApiFactory: DiscordApiFactory,
     gw2ApiFactory: GW2ApiFactory,
-    private readonly memberFormatter: DiscordMemberFormatter,
     private readonly warningsRepository: WarningsRepository,
     private readonly memberAssociationRepository: MemberAssociationRepository
   ) {
@@ -111,11 +112,11 @@ export class GuildIssues {
   }
 
   private formatDiscordMembers(
-    members: Parameters<DiscordMemberFormatter['formatMember']>[0][],
-    roles: Parameters<DiscordMemberFormatter['formatMember']>[1],
+    members: DiscordMember[],
+    roles: DiscordRole[],
     ranks: GW2Rank[]
   ): DiscordMemberDTO[] {
     const validRoleIds = [...ranks.map(rank => rank.id), 'Guest', 'Bots', 'Invited', 'Pending'];
-    return members.map(member => this.memberFormatter.formatMember(member, roles, validRoleIds));
+    return members.map(member => formatDiscordMember(member, roles, validRoleIds));
   }
 }
