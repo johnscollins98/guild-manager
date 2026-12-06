@@ -2,6 +2,7 @@ import { ChatInputCommandInteraction } from 'discord.js';
 import { Service } from 'typedi';
 import { AuthService } from '../services/auth/auth-service';
 import { Command, CommandGatherer } from './command-gatherer';
+import { ReportableError } from './reportable-error';
 
 @Service()
 export class CommandExecutor {
@@ -49,7 +50,8 @@ export class CommandExecutor {
     } catch (err) {
       console.error(err);
       interaction.editReply({
-        content: 'Something went wrong. Please try again.',
+        content:
+          err instanceof ReportableError ? err.message : 'Something went wrong. Please try again.',
         components: [],
         embeds: []
       });

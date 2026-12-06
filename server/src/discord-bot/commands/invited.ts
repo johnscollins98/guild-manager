@@ -15,6 +15,7 @@ import { GW2ApiFactory } from '../../services/gw2/api-factory';
 import { IGW2GuildApi } from '../../services/gw2/guild-api';
 import { Command } from '../command-gatherer';
 import { ReportableError } from '../reportable-error';
+import { WelcomeMessageCleaner } from '../services/welcome-message-cleaner';
 
 const ACCOUNT_NAME_PATTERN = /^(.+)\.(\d{4})$/;
 
@@ -23,7 +24,10 @@ export default class InvitedCommand implements Command {
   readonly name = 'invited';
   private readonly gw2GuildApi: IGW2GuildApi;
 
-  constructor(gw2ApiFactory: GW2ApiFactory) {
+  constructor(
+    gw2ApiFactory: GW2ApiFactory,
+    private readonly welcomeMessageCleaner: WelcomeMessageCleaner
+  ) {
     this.gw2GuildApi = gw2ApiFactory.guildApi();
   }
 
@@ -98,7 +102,12 @@ export default class InvitedCommand implements Command {
     );
 
     const welcomeChannel = await this.fetchWelcomeChannel(interaction, guild);
-    await this.cleanWelcomeMessages(member, welcomeChannel, results);
+    const deletedMessages = await this.welcomeMessageCleaner.clean(member, welcomeChannel);
+    if (deletedMessages) {
+      results.push(
+        `Deleted ${deletedMessages} bot message(s) for the member from the welcome channel.`
+      );
+    }
 
     if (interaction.options.getBoolean('complete')) {
       await this.postInvitationComplete(member, welcomeChannel, updatedNickname, results);
@@ -183,47 +192,6 @@ export default class InvitedCommand implements Command {
     } catch (error) {
       console.error('Could not fetch the welcome channel.', error);
       return undefined;
-    }
-  }
-
-  private async cleanWelcomeMessages(
-    member: GuildMember,
-    channel: GuildTextBasedChannel | undefined,
-    results: string[]
-  ): Promise<void> {
-    if (!channel || !('messages' in channel)) return;
-
-    try {
-      const messages = await channel.messages.fetch({ limit: 100 });
-      const matchingMessages = [];
-      const recentMessages = messages.toJSON();
-      for (const message of recentMessages) {
-        if (!message.author.bot) continue;
-
-        let repliesToMember = false;
-        const referencedMessageId = message.reference?.messageId;
-        if (referencedMessageId) {
-          try {
-            const referencedMessage = await channel.messages.fetch(referencedMessageId);
-            repliesToMember = referencedMessage.author.id === member.id;
-          } catch {
-            // The referenced message may have been deleted or become inaccessible.
-          }
-        }
-
-        if (message.mentions.users.has(member.id) || repliesToMember) {
-          matchingMessages.push(message);
-        }
-      }
-
-      for (const message of matchingMessages) await message.delete();
-      if (matchingMessages.length) {
-        results.push(
-          `Deleted ${matchingMessages.length} bot message(s) for the member from the welcome channel.`
-        );
-      }
-    } catch (error) {
-      console.error('Could not clean bot messages from the welcome channel.', error);
     }
   }
 
