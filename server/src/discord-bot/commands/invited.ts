@@ -54,10 +54,16 @@ export default class InvitedCommand implements Command {
   }
 
   async execute(interaction: ChatInputCommandInteraction): Promise<void> {
+    const parsedAccount = this.parseAccount(interaction);
+    if (!parsedAccount) {
+      await interaction.editReply('The GW2 account must use the Name.1234 format.');
+      return;
+    }
+
     try {
       // Resolve the Discord and GW2 members before making any changes.
       const guild = this.requireGuild(interaction);
-      const { account, accountName } = this.parseAccount(interaction);
+      const { account, accountName } = parsedAccount;
       const member = await this.fetchMember(interaction, guild);
       const gw2Member = await this.findGuildAccount(account);
 
@@ -101,9 +107,9 @@ export default class InvitedCommand implements Command {
   private parseAccount(interaction: ChatInputCommandInteraction) {
     const account = interaction.options.getString('account', true).trim();
     const match = ACCOUNT_NAME_PATTERN.exec(account);
-    if (!match) throw new Error('The GW2 account must use the Name.1234 format.');
+    if (!match) return undefined;
     const accountName = match[1];
-    if (!accountName) throw new Error('The GW2 account name is invalid.');
+    if (!accountName) return undefined;
     return { account, accountName };
   }
 
