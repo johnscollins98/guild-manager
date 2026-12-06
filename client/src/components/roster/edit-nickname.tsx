@@ -7,8 +7,8 @@ import {
   TextField
 } from '@mui/material';
 import { useState, type FormEvent } from 'react';
+import type { MemberRecord } from 'server';
 import { useUpdateDiscordMember } from '../../lib/apis/discord-api';
-import type MemberRecord from '../../lib/interfaces/member-record';
 
 export interface EditNicknameProps {
   isOpen: boolean;

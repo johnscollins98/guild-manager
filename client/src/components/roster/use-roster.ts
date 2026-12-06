@@ -1,5 +1,6 @@
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import type { MemberRecord } from 'server';
 import { type DiscordMemberDTO, type GW2Rank, type WarningDTO } from 'server';
 import { type GW2MemberResponseDTO } from 'server/src/dtos/gw2/gw2-member-response-dto';
 import {
@@ -9,7 +10,6 @@ import {
 } from '../../lib/apis/discord-api';
 import { gw2MembersQuery, gw2RanksQuery } from '../../lib/apis/gw2-api';
 import { warningsQuery } from '../../lib/apis/warnings-api';
-import type MemberRecord from '../../lib/interfaces/member-record';
 import {
   compareRank,
   generateGW2RosterRecords,

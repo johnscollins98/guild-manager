@@ -10,6 +10,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import type { MemberRecord } from 'server';
 import { type DiscordRole } from 'server';
 import {
   discordBotRolesQuery,
@@ -18,7 +19,6 @@ import {
   useAddDiscordRole,
   useRemoveDiscordRole
 } from '../../lib/apis/discord-api';
-import type MemberRecord from '../../lib/interfaces/member-record';
 
 interface Props {
   selectedRecord: MemberRecord | undefined;

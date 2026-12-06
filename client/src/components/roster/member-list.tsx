@@ -1,8 +1,7 @@
 import { type PopoverPosition } from '@mui/material';
 import { memo, useCallback, useState, type Dispatch, type SetStateAction } from 'react';
 import { AutoSizer, List } from 'react-virtualized';
-import type { DiscordRole } from 'server';
-import type MemberRecord from '../../lib/interfaces/member-record';
+import type { DiscordRole, MemberRecord } from 'server';
 import GuildMemberCard from './guild-member-card';
 import { RosterMenuDialogs } from './roster-menu-dialogs';
 
