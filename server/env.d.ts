@@ -15,6 +15,9 @@ declare namespace NodeJS {
     AUTH_MANAGE_MEMBERS: string;
     AUTH_MANAGE_RECRUITMENT: string;
     EVENT_ROLES: string;
+    INVITED_ROLE_ID: string;
+    PENDING_ROLE_ID: string;
+    WELCOME_CHANNEL_ID: string;
     SESSION_SECRET: string;
     FRONT_END_BASE_URL: string;
     NODE_ENV: string;

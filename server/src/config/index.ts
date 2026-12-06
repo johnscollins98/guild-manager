@@ -28,6 +28,7 @@ export const config = {
   welcomeChannelId: process.env.WELCOME_CHANNEL_ID,
   leaversChannelId: process.env.LEAVERS_CHANNEL_ID,
   recruitmentRoleId: process.env.RECRUITMENT_ROLE_ID,
+  invitedRoleId: process.env.INVITED_ROLE_ID,
   pendingRoleId: process.env.PENDING_ROLE_ID,
   manageEventsRoles: process.env.AUTH_MANAGE_EVENTS?.split(',') ?? [],
   manageMembersRoles: process.env.AUTH_MANAGE_MEMBERS?.split(',') ?? [],
