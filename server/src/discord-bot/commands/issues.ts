@@ -1,10 +1,18 @@
-import { ChatInputCommandInteraction, EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import {
+  APIEmbedField,
+  BaseMessageOptions,
+  ChatInputCommandInteraction,
+  EmbedBuilder,
+  SlashCommandBuilder
+} from 'discord.js';
 import { Service } from 'typedi';
 import { Permission } from '../../dtos';
 import { Command } from '../command-gatherer';
 import { GuildIssueCategory, GuildIssues, guildIssueCategories } from '../services/guild-issues';
+import { PaginatedMessageCreator } from '../services/paginated-message-creator';
 
 const EMBED_FIELD_VALUE_LIMIT = 1024;
+const EMBED_PAGE_CHARACTER_LIMIT = 5500;
 
 const categoryDetails: Record<GuildIssueCategory, { heading: string; emoji: string }> = {
   role: { heading: 'Role mismatches', emoji: '🎭' },
@@ -19,7 +27,10 @@ const categoryDetails: Record<GuildIssueCategory, { heading: string; emoji: stri
 export default class IssuesCommand implements Command {
   readonly name = 'issues';
 
-  constructor(private readonly guildIssues: GuildIssues) {}
+  constructor(
+    private readonly guildIssues: GuildIssues,
+    private readonly paginationCreator: PaginatedMessageCreator
+  ) {}
 
   async getConfig() {
     return new SlashCommandBuilder().setName(this.name).setDescription('List guild roster issues');
@@ -40,11 +51,14 @@ export default class IssuesCommand implements Command {
       return;
     }
 
-    const embeds = this.createEmbeds(groupedIssues, issueCount);
-    await interaction.editReply({ embeds });
+    const pages = this.createPages(groupedIssues, issueCount);
+    await this.paginationCreator.create(interaction, pages);
   }
 
-  private createEmbeds(issues: Record<GuildIssueCategory, string[]>, issueCount: number) {
+  private createPages(
+    issues: Record<GuildIssueCategory, string[]>,
+    issueCount: number
+  ): BaseMessageOptions[] {
     const fields = guildIssueCategories.flatMap(category => {
       const lines = issues[category];
       if (!lines.length) return [];
@@ -58,16 +72,37 @@ export default class IssuesCommand implements Command {
       }));
     });
 
-    const embeds: EmbedBuilder[] = [];
-    for (let index = 0; index < fields.length; index += 25) {
-      embeds.push(
+    const pages: BaseMessageOptions[] = [];
+    let pageFields: typeof fields = [];
+    let pageCharacters = 0;
+
+    for (const field of fields) {
+      const fieldCharacters = field.name.length + field.value.length;
+      if (
+        pageFields.length &&
+        (pageFields.length === 25 || pageCharacters + fieldCharacters > EMBED_PAGE_CHARACTER_LIMIT)
+      ) {
+        pages.push(this.createPage(issueCount, pageFields));
+        pageFields = [];
+        pageCharacters = 0;
+      }
+      pageFields.push(field);
+      pageCharacters += fieldCharacters;
+    }
+
+    if (pageFields.length) pages.push(this.createPage(issueCount, pageFields));
+    return pages;
+  }
+
+  private createPage(issueCount: number, fields: APIEmbedField[]): BaseMessageOptions {
+    return {
+      embeds: [
         new EmbedBuilder()
           .setTitle(`Guild issues (${issueCount})`)
           .setColor(0xe8a838)
-          .addFields(fields.slice(index, index + 25))
-      );
-    }
-    return embeds;
+          .addFields(fields)
+      ]
+    };
   }
 }
 
