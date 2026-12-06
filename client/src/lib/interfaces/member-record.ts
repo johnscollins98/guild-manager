@@ -1,5 +1,5 @@
-import type { GuildRosterRecord } from 'server';
+import type { MemberRecord as SharedMemberRecord } from 'server';
 
-type MemberRecord = GuildRosterRecord;
+type MemberRecord = SharedMemberRecord;
 
 export default MemberRecord;

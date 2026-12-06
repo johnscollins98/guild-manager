@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { DiscordMemberDTO, GW2Rank, WarningDTO } from '../dtos';
 import { GW2MemberResponseDTO } from '../dtos/gw2/gw2-member-response-dto';
 
-export interface GuildRosterRecord {
+export interface MemberRecord {
   accountName: string;
   memberId?: string;
   rank?: string;
@@ -39,7 +39,7 @@ export const generateGW2RosterRecords = (
   discordMembers: DiscordMemberDTO[],
   ranks: GW2Rank[],
   warnings: WarningDTO[]
-): GuildRosterRecord[] => {
+): MemberRecord[] => {
   const discordNames = discordMembers.map(d => ({
     id: d.id,
     name: d.name
@@ -111,10 +111,10 @@ export const generateGW2RosterRecords = (
 };
 
 export const getExcessDiscordRecords = (
-  matchedRecords: GuildRosterRecord[],
+  matchedRecords: MemberRecord[],
   discordMembers: DiscordMemberDTO[],
   warnings: WarningDTO[]
-): GuildRosterRecord[] => {
+): MemberRecord[] => {
   return discordMembers
     .filter(
       discordMember => !matchedRecords.some(record => record.discordName === discordMember.name)
