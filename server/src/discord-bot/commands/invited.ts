@@ -72,7 +72,7 @@ export default class InvitedCommand implements Command {
       const { invitedRole, pendingRole } = await this.fetchInvitationRoles(guild);
       const targetRole = await this.fetchRoleForRank(guild, gw2Member.rank, invitedRole);
       const postComplete = interaction.options.getBoolean('complete') ?? false;
-      const welcomeChannel = postComplete
+      const welcomeChannel = config.welcomeChannelId
         ? await this.fetchWelcomeChannel(interaction, guild)
         : undefined;
 
@@ -80,7 +80,10 @@ export default class InvitedCommand implements Command {
       const changes: string[] = [];
       await this.updateInvitationRoles(member, targetRole, invitedRole, pendingRole, changes);
       const updatedNickname = await this.updateNickname(interaction, member, accountName, changes);
-      await this.postInvitationComplete(member, welcomeChannel, updatedNickname, changes);
+      await this.cleanWelcomeMessages(member, welcomeChannel, changes);
+      if (postComplete && welcomeChannel) {
+        await this.postInvitationComplete(member, welcomeChannel, updatedNickname, changes);
+      }
 
       // Report the completed actions privately to the command caller.
       await interaction.editReply(changes.join('\n'));
@@ -156,6 +159,49 @@ export default class InvitedCommand implements Command {
       throw new Error('The configured welcome channel is unavailable.');
     }
     return channel;
+  }
+
+  private async cleanWelcomeMessages(
+    member: GuildMember,
+    channel: GuildTextBasedChannel | undefined,
+    changes: string[]
+  ): Promise<void> {
+    if (!channel || !('messages' in channel)) return;
+
+    try {
+      const messages = await channel.messages.fetch({ limit: 100 });
+      const matchingMessages = [];
+      const recentMessages = messages.toJSON();
+      for (const message of recentMessages) {
+        if (!message.author.bot) continue;
+
+        let repliesToMember = false;
+        const referencedMessageId = message.reference?.messageId;
+        if (referencedMessageId) {
+          try {
+            const referencedMessage = await channel.messages.fetch(referencedMessageId);
+            repliesToMember = referencedMessage.author.id === member.id;
+          } catch {
+            // The referenced message may have been deleted or become inaccessible.
+          }
+        }
+
+        if (message.mentions.users.has(member.id) || repliesToMember) {
+          matchingMessages.push(message);
+        }
+      }
+
+      for (const message of matchingMessages) await message.delete();
+
+      if (matchingMessages.length) {
+        changes.push(
+          `Deleted ${matchingMessages.length} bot message(s) for the member from the welcome channel.`
+        );
+      }
+    } catch (error) {
+      console.error('Could not clean bot messages from the welcome channel.', error);
+      changes.push('Could not clean bot messages from the welcome channel.');
+    }
   }
 
   private async updateInvitationRoles(
