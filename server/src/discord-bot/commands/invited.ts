@@ -168,17 +168,22 @@ export default class InvitedCommand implements Command {
   ): Promise<GuildTextBasedChannel | undefined> {
     if (!config.welcomeChannelId) return Promise.resolve(undefined);
 
-    const channel = await interaction.client.channels.fetch(config.welcomeChannelId);
-    if (
-      !channel?.isTextBased() ||
-      channel.isDMBased() ||
-      !channel.isSendable() ||
-      !('guildId' in channel) ||
-      channel.guildId !== guild.id
-    ) {
+    try {
+      const channel = await interaction.client.channels.fetch(config.welcomeChannelId);
+      if (
+        !channel?.isTextBased() ||
+        channel.isDMBased() ||
+        !channel.isSendable() ||
+        !('guildId' in channel) ||
+        channel.guildId !== guild.id
+      ) {
+        return undefined;
+      }
+      return channel;
+    } catch (error) {
+      console.error('Could not fetch the welcome channel.', error);
       return undefined;
     }
-    return channel;
   }
 
   private async cleanWelcomeMessages(
