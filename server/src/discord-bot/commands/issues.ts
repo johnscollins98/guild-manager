@@ -4,6 +4,8 @@ import { Permission } from '../../dtos';
 import { Command } from '../command-gatherer';
 import { GuildIssueCategory, GuildIssues, guildIssueCategories } from '../services/guild-issues';
 
+const EMBED_FIELD_VALUE_LIMIT = 1024;
+
 const categoryDetails: Record<GuildIssueCategory, { heading: string; emoji: string }> = {
   role: { heading: 'Role mismatches', emoji: '🎭' },
   duplicate: { heading: 'Duplicate matches', emoji: '👥' },
@@ -46,8 +48,11 @@ export default class IssuesCommand implements Command {
     const fields = guildIssueCategories.flatMap(category => {
       const lines = issues[category];
       if (!lines.length) return [];
+
       const { heading, emoji } = categoryDetails[category];
-      return chunkLines(lines).map((value, index) => ({
+
+      const categoryChunks = splitCategoryIfTooLong(lines);
+      return categoryChunks.map((value, index) => ({
         name: `${emoji} ${heading}${index ? ' (continued)' : ''}`,
         value
       }));
@@ -66,15 +71,16 @@ export default class IssuesCommand implements Command {
   }
 }
 
-const chunkLines = (lines: string[]): string[] => {
+// Start a new field before the limit rather than cutting an issue line or losing an entry.
+const splitCategoryIfTooLong = (lines: string[]): string[] => {
   const chunks: string[] = [];
   let chunk = '';
   for (const line of lines) {
-    if (chunk && `${chunk}\n${line}`.length > 1024) {
+    if (chunk && `${chunk}\n${line}`.length > EMBED_FIELD_VALUE_LIMIT) {
       chunks.push(chunk);
       chunk = '';
     }
-    chunk = chunk ? `${chunk}\n${line}` : line.slice(0, 1024);
+    chunk = chunk ? `${chunk}\n${line}` : line.slice(0, EMBED_FIELD_VALUE_LIMIT);
   }
   if (chunk) chunks.push(chunk);
   return chunks;
