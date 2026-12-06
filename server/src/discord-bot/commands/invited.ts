@@ -55,10 +55,12 @@ export default class InvitedCommand implements Command {
 
   async execute(interaction: ChatInputCommandInteraction): Promise<void> {
     try {
+      // Resolve the Discord and GW2 members before making any changes.
       const guild = this.requireGuild(interaction);
       const { account, accountName } = this.parseAccount(interaction);
       const member = await this.fetchMember(interaction, guild);
       const gw2Member = await this.findGuildAccount(account);
+
       if (!gw2Member) {
         await interaction.editReply(
           `GW2 account ${account} is not in the guild. No changes were made.`
@@ -66,16 +68,21 @@ export default class InvitedCommand implements Command {
         return;
       }
 
+      // Prepare the target rank role and optional announcement destination.
       const { invitedRole, pendingRole } = await this.fetchInvitationRoles(guild);
       const targetRole = await this.fetchRoleForRank(guild, gw2Member.rank, invitedRole);
       const postComplete = interaction.options.getBoolean('complete') ?? false;
       const welcomeChannel = postComplete
         ? await this.fetchWelcomeChannel(interaction, guild)
         : undefined;
+
+      // Apply the role and nickname updates, then announce only after they succeed.
       const changes: string[] = [];
       await this.updateInvitationRoles(member, targetRole, invitedRole, pendingRole, changes);
       const updatedNickname = await this.updateNickname(interaction, member, accountName, changes);
       await this.postInvitationComplete(member, welcomeChannel, updatedNickname, changes);
+
+      // Report the completed actions privately to the command caller.
       await interaction.editReply(changes.join('\n'));
     } catch (error) {
       console.error(error);
