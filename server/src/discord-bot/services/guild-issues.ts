@@ -12,7 +12,6 @@ import WarningsRepository from '../../services/repositories/warnings-repository'
 
 export interface GuildIssue {
   category: 'role' | 'duplicate' | 'missing-gw2' | 'missing-discord' | 'invited' | 'pending';
-  title: string;
   details: string;
 }
 
@@ -65,7 +64,6 @@ export class GuildIssues {
       if (member.issues.unmatchingRoles) {
         issues.push({
           category: 'role',
-          title: '',
           details: `${identity} — GW2 Rank: ${member.rank ?? '?'} · Discord Role: ${currentRole ?? 'none'}`
         });
       }
@@ -73,21 +71,18 @@ export class GuildIssues {
         const matches = member.matchingDiscordMembers?.map(match => `<@${match.id}>`).join(', ');
         issues.push({
           category: 'duplicate',
-          title: '',
           details: `${member.memberId ?? identity} — ${matches ?? 'Discord candidates unknown'}`
         });
       }
       if (member.issues.missingDiscord) {
         issues.push({
           category: 'missing-discord',
-          title: '',
           details: `${member.memberId ?? identity} — Rank: ${member.rank ?? '?'} · joined ${joined}`
         });
       }
       if (member.issues.missingGW2) {
         issues.push({
           category: 'missing-gw2',
-          title: '',
           details: `${identity} — Role: ${currentRole ?? 'none'} · joined ${joined}`
         });
       }
@@ -97,14 +92,12 @@ export class GuildIssues {
           : (member.memberId ?? member.accountName);
         issues.push({
           category: 'invited',
-          title: '',
           details: `${invitedIdentity} · joined ${joined}${member.issues.overAWeek ? ' · over 7d' : ''}`
         });
       }
       if (member.issues.pending) {
         issues.push({
           category: 'pending',
-          title: '',
           details: `${identity} · Role: ${currentRole ?? 'none'} · joined ${joined}`
         });
       }
