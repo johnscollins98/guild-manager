@@ -1,9 +1,8 @@
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import type { DiscordRole } from 'server';
+import type { DiscordRole, MemberRecord } from 'server';
 import { authQuery } from '../../lib/apis/auth-api';
 import { discordBotRolesQuery, discordRolesQuery } from '../../lib/apis/discord-api';
-import type MemberRecord from '../../lib/interfaces/member-record';
 
 export const useHigherRoleMemberIds = (members: MemberRecord[]) => {
   const [authInfo, botRoles, discordRoles] = useSuspenseQueries({

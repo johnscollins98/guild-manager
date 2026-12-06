@@ -1,7 +1,7 @@
 import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
-import type MemberRecord from '../../lib/interfaces/member-record';
+import type { MemberRecord } from 'server';
 import { DiscordLogo } from '../common/discord-icon';
 import { Gw2Icon } from '../common/gw2-icon';
 import './guild-member-details.scss';

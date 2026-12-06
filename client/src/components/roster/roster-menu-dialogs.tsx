@@ -1,8 +1,8 @@
 import { type PopoverPosition } from '@mui/material';
 import { type Dispatch, type SetStateAction, useCallback, useMemo, useState } from 'react';
+import type { MemberRecord } from 'server';
 import { type WarningType } from 'server';
 import { useAddWarningMutation } from '../../lib/apis/warnings-api';
-import type MemberRecord from '../../lib/interfaces/member-record';
 import { AssociateMemberDialog } from './associate-member';
 import { EditNickNameDialog } from './edit-nickname';
 import GuildMemberMenu from './guild-member-menu';

@@ -2,6 +2,7 @@ import { Service } from 'typedi';
 import { DiscordMember, DiscordMemberDTO, DiscordRole } from '../../dtos';
 import { GW2ApiFactory } from '../gw2/api-factory';
 import { IGW2GuildApi } from '../gw2/guild-api';
+import { formatDiscordMember, getDiscordRoleInfo } from './member-formatter-utils';
 
 @Service()
 export class DiscordMemberFormatter {
@@ -15,19 +16,12 @@ export class DiscordMemberFormatter {
     return members.map(member => this.formatMember(member, roles, validRoles));
   }
 
-  private formatMember(
+  formatMember(
     member: DiscordMember,
     roles: DiscordRole[],
     validRoles: string[]
   ): DiscordMemberDTO {
-    return {
-      name: member.nick ?? member.user?.global_name ?? member.user?.username,
-      nickname: member.nick,
-      id: member?.user?.id,
-      roles: this.getRoleInfo(roles, member.roles, validRoles),
-      joined: member.joined_at,
-      avatar: member.user?.avatar
-    };
+    return formatDiscordMember(member, roles, validRoles);
   }
 
   getRoleInfo(
@@ -35,20 +29,7 @@ export class DiscordMemberFormatter {
     memberRoleIds: string[],
     validRoleIds: string[]
   ): DiscordRole[] {
-    const roles = [];
-
-    for (const memberRoleId of memberRoleIds) {
-      for (const discordRole of allRoles) {
-        const match = memberRoleId === discordRole.id;
-        const valid = !validRoleIds || validRoleIds.includes(discordRole.name);
-        if (match && valid)
-          roles.push({
-            ...discordRole
-          });
-      }
-    }
-
-    return roles;
+    return getDiscordRoleInfo(allRoles, memberRoleIds, validRoleIds);
   }
 
   async getValidRoles(): Promise<string[]> {

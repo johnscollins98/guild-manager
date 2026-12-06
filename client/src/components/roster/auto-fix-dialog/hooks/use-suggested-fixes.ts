@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import type { DiscordRole } from 'server';
-import type MemberRecord from '../../../../lib/interfaces/member-record';
+import type { DiscordRole, MemberRecord } from 'server';
 import { useHigherRoleMemberIds, useUnmanageableRoleIds } from '../../use-is-higher-role';
 import type { SuggestedFixGroups } from '../types';
 

@@ -9,9 +9,9 @@ import {
   TextField
 } from '@mui/material';
 import { useCallback, useState, type FormEvent } from 'react';
+import type { MemberRecord } from 'server';
 import { useDiscordMembers } from '../../lib/apis/discord-api';
 import { useAssociateToDiscordAccountMutation } from '../../lib/apis/gw2-api';
-import type MemberRecord from '../../lib/interfaces/member-record';
 import { QueryBoundary } from '../common/query-boundary';
 import './associate-member.scss';
 

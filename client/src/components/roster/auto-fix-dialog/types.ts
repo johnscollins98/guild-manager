@@ -1,5 +1,4 @@
-import type { DiscordRole } from 'server';
-import type MemberRecord from '../../../lib/interfaces/member-record';
+import type { DiscordRole, MemberRecord } from 'server';
 
 export type SuggestedFix =
   | { key: string; kind: 'role'; member: MemberRecord; role: DiscordRole; available: boolean }

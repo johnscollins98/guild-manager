@@ -4,9 +4,9 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import type { MemberRecord } from 'server';
 import { authQuery } from '../../../lib/apis/auth-api';
 import { discordMembersQuery } from '../../../lib/apis/discord-api';
-import type MemberRecord from '../../../lib/interfaces/member-record';
 import { QueryBoundary } from '../../common/query-boundary';
 import { WarningEntry } from './warning-entry';
 
