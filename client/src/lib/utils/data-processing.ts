@@ -9,6 +9,7 @@ export const compareRank = (
 ): number => {
   ranks.push({ id: 'Guest', order: ranks.length + 1, permissions: [], icon: '' });
   ranks.push({ id: 'Bots', order: ranks.length + 1, permissions: [], icon: '' });
+  ranks.push({ id: 'Special Guest', order: ranks.length + 1, permissions: [], icon: '' });
 
   const aObj = ranks.find(o => o.id === aRank) || { order: ranks.length };
   const bObj = ranks.find(o => o.id === bRank) || { order: ranks.length };
