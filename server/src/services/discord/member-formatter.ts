@@ -34,7 +34,7 @@ export class DiscordMemberFormatter {
 
   async getValidRoles(): Promise<string[]> {
     const gw2ranks = await this.gw2GuildApi.getRanks();
-    const extraRanks = ['Guest', 'Bots', 'Invited', 'Pending'];
+    const extraRanks = ['Guest', 'Bots', 'Invited', 'Pending', 'Special Guest'];
 
     if (gw2ranks === undefined) {
       return extraRanks;

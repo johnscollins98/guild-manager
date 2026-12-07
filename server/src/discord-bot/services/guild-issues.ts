@@ -116,7 +116,14 @@ export class GuildIssues {
     roles: DiscordRole[],
     ranks: GW2Rank[]
   ): DiscordMemberDTO[] {
-    const validRoleIds = [...ranks.map(rank => rank.id), 'Guest', 'Bots', 'Invited', 'Pending'];
+    const validRoleIds = [
+      ...ranks.map(rank => rank.id),
+      'Guest',
+      'Bots',
+      'Invited',
+      'Pending',
+      'Special Guest'
+    ];
     return members.map(member => formatDiscordMember(member, roles, validRoleIds));
   }
 }
