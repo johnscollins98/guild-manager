@@ -134,7 +134,9 @@ export const getExcessDiscordRecords = (
       discordMember => !matchedRecords.some(record => record.discordName === discordMember.name)
     )
     .map(discordMember => {
-      const missingGW2 = !discordMember.roles.find(r => r.name === 'Bots');
+      const missingGW2 = !discordMember.roles.find(
+        r => r.name === 'Bots' || r.name === 'Special Guest'
+      );
       const joinDate = DateTime.fromISO(discordMember.joined, { zone: 'utc' });
       const topRole = discordMember.roles[0];
       const pending = topRole && topRole.name === 'Pending';
