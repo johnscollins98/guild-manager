@@ -27,7 +27,7 @@ export class DiscordStrategySetup {
           done: OAuth2Strategy.VerifyCallback
         ) => {
           try {
-            // Generate JWT token (expires in 24 hours)
+            // Generate JWT token with the lifetime returned by Discord
             const token = this.jwtService.signToken(
               profile.id,
               profile.username,

@@ -29,7 +29,7 @@ export class AuthController implements IAuthController {
       req.session?.returnTo ??
       `${process.env.NODE_ENV === 'production' ? '' : config.frontEndBaseUrl}/`;
 
-    passport.authenticate('discord', (err: unknown, user: { token?: string }) => {
+    passport.authenticate('discord', (err: unknown, user: { token?: string; expires?: Date }) => {
       if (err) {
         return res.redirect(redirectUri);
       }
@@ -44,7 +44,7 @@ export class AuthController implements IAuthController {
           httpOnly: true,
           secure: process.env.NODE_ENV === 'production',
           sameSite: 'lax',
-          maxAge: 24 * 60 * 60 * 1000 // 24 hours
+          maxAge: user.expires ? Math.max(0, user.expires.getTime() - Date.now()) : undefined
         });
       }
 
