@@ -29,7 +29,7 @@ export class AuthController implements IAuthController {
       req.session?.returnTo ??
       `${process.env.NODE_ENV === 'production' ? '' : config.frontEndBaseUrl}/`;
 
-      passport.authenticate('discord', (err: unknown, user: { token?: string; expires?: Date }) => {
+    passport.authenticate('discord', (err: unknown, user: { token?: string; expires?: Date }) => {
       if (err) {
         return res.redirect(redirectUri);
       }
