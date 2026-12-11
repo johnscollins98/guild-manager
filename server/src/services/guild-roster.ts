@@ -130,9 +130,7 @@ export const getExcessDiscordRecords = (
   warnings: WarningDTO[]
 ): MemberRecord[] => {
   return discordMembers
-    .filter(
-      discordMember => !matchedRecords.some(record => record.discordName === discordMember.name)
-    )
+    .filter(discordMember => !matchedRecords.some(record => record.discordId === discordMember.id))
     .map(discordMember => {
       const missingGW2 = !discordMember.roles.find(
         r => r.name === 'Bots' || r.name === 'Special Guest'
