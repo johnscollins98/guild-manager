@@ -81,7 +81,7 @@ const onSort = (
 ) => {
   switch (sortBy) {
     case 'name':
-      return toSort.sort((a, b) => {
+      return toSort.toSorted((a, b) => {
         const aName = a.accountName || a.discordName || '';
         const bName = b.accountName || b.discordName || '';
 
@@ -90,18 +90,18 @@ const onSort = (
           : aName.toLowerCase().localeCompare(bName.toLowerCase());
       });
     case 'date':
-      return toSort.sort((a, b) => {
+      return toSort.toSorted((a, b) => {
         return ascending
           ? b.joinDate.diff(a.joinDate).toMillis()
           : a.joinDate.diff(b.joinDate).toMillis();
       });
     case 'warnings':
-      return toSort.sort((a, b) =>
+      return toSort.toSorted((a, b) =>
         ascending ? a.warnings.length - b.warnings.length : b.warnings.length - a.warnings.length
       );
     case 'rank':
     default:
-      return toSort.sort((a, b) => {
+      return toSort.toSorted((a, b) => {
         const aRank = a.rank || a.roles[0]?.name;
         const bRank = b.rank || b.roles[0]?.name;
         return ascending
