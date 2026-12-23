@@ -72,6 +72,17 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
           available: true
         });
       }
+
+      if (member.issues.pending && member.discordId) {
+        groups.manual.push({
+          key: `manual-pending:${member.discordId}`,
+          kind: 'manual',
+          member,
+          action: 'Resolve pending member',
+          reason: 'Review this Pending member in Discord and assign the appropriate role.',
+          available: true
+        });
+      }
     });
 
     groups.all = [...groups.roles, ...groups.duplicates, ...groups.kicks, ...groups.manual];

@@ -1,6 +1,5 @@
 import { Box, List, ListItem, Stack, Typography } from '@mui/material';
 import { getColorFromRole } from '../../../lib/utils/helpers';
-import { DiscordLogo } from '../../common/discord-icon';
 import CollapsibleSection from './collapsible-section';
 import type { SuggestedFix } from './types';
 
@@ -23,12 +22,9 @@ const ManualActionsSection = ({ fixes, roles }: Props) => (
               flexShrink: 0
             }}
           >
-            <DiscordLogo
-              width="24"
-              height="24"
-              color="var(--mui-palette-error-main)"
-              aria-label="Discord account missing"
-            />
+            <Typography color="error" aria-hidden="true" sx={{ fontSize: 24, lineHeight: 1 }}>
+              •
+            </Typography>
           </Box>
           <Stack spacing={0.5} sx={{ minWidth: 0 }}>
             <Typography variant="body2" fontWeight={600}>
