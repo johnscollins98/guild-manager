@@ -6,6 +6,7 @@ export type SuggestedFix =
   | {
       key: string;
       kind: 'manual';
+      issue: 'missing-discord' | 'pending' | 'invited';
       member: MemberRecord;
       action: string;
       reason: string;

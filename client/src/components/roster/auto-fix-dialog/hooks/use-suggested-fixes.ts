@@ -66,6 +66,7 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
         groups.manual.push({
           key: `manual-gw2-kick:${member.memberId}`,
           kind: 'manual',
+          issue: 'missing-discord',
           member,
           action: 'Kick from GW2',
           reason: 'No matching Discord member was found.',
@@ -77,6 +78,7 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
         groups.manual.push({
           key: `manual-pending:${member.discordId}`,
           kind: 'manual',
+          issue: 'pending',
           member,
           action: 'Resolve pending member',
           reason: 'Review this Pending member in Discord and assign the appropriate role.',
@@ -88,6 +90,7 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
         groups.manual.push({
           key: `manual-invited:${member.discordId}`,
           kind: 'manual',
+          issue: 'invited',
           member,
           action: 'Review invited member',
           reason: member.issues.overAWeek
