@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import type { DiscordRole, MemberRecord } from 'server';
+import type { MemberRecord } from 'server';
 import AutoFixDialog from './auto-fix-dialog';
 import KickModal from './kick-modal';
 import RosterControl from './roster-control';
