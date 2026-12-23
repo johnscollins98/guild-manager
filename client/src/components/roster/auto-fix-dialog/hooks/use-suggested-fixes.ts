@@ -83,6 +83,19 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
           available: true
         });
       }
+
+      if (member.issues.invited && member.discordId) {
+        groups.manual.push({
+          key: `manual-invited:${member.discordId}`,
+          kind: 'manual',
+          member,
+          action: 'Review invited member',
+          reason: member.issues.overAWeek
+            ? 'The invitation has been pending for over a week. Follow up with this member or remove them from the guild.'
+            : 'This member has not accepted their invitation. Follow up with them or remove them from the guild.',
+          available: true
+        });
+      }
     });
 
     groups.all = [...groups.roles, ...groups.duplicates, ...groups.kicks, ...groups.manual];
