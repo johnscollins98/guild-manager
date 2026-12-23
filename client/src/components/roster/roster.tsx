@@ -101,8 +101,8 @@ const RosterContent = ({
   const suggestions = useSuggestedFixes(roster, discordRoles);
 
   useEffect(() => {
-    onIssueCountChange(suggestions.all.length + suggestions.fyi.length);
-  }, [onIssueCountChange, suggestions.all.length, suggestions.fyi.length]);
+    onIssueCountChange(suggestions.all.length);
+  }, [onIssueCountChange, suggestions.all.length]);
 
   return (
     <Box
