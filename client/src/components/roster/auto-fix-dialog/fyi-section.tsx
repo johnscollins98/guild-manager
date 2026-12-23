@@ -1,22 +1,19 @@
 import MailIcon from '@mui/icons-material/Mail';
 import { Box, List, ListItem, Stack, Typography } from '@mui/material';
-import type { MemberRecord } from 'server';
 import { Gw2Icon } from '../../common/gw2-icon';
 import CollapsibleSection from './collapsible-section';
+import type { SuggestedFix } from './types';
 
 interface Props {
-  members: MemberRecord[];
+  fixes: Extract<SuggestedFix, { kind: 'fyi' }>[];
 }
 
-const FyiSection = ({ members }: Props) => (
+const FyiSection = ({ fixes }: Props) => (
   <CollapsibleSection label="FYI issues section" title="FYI — no action required yet">
     <List disablePadding>
-      {members.map(member => {
-        const issue = member.issues.missingGW2
-          ? 'Missing GW2 account, under 24 hours'
-          : 'Invitation not accepted, under a week';
+      {fixes.map(({ member, message, key }) => {
         return (
-          <ListItem key={`${issue}:${member.discordId ?? member.memberId}`} divider>
+          <ListItem key={key} divider>
             <Box
               sx={{
                 width: theme => theme.spacing(5.25),
@@ -42,7 +39,7 @@ const FyiSection = ({ members }: Props) => (
                 {member.accountName}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                {issue}
+                {message}
               </Typography>
             </Stack>
           </ListItem>

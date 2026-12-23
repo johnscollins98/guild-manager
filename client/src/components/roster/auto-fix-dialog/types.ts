@@ -12,6 +12,7 @@ export type SuggestedFix =
       reason: string;
       available: boolean;
     }
+  | { key: string; kind: 'fyi'; member: MemberRecord; message: string }
   | {
       key: string;
       kind: 'associate';
@@ -31,6 +32,6 @@ export interface SuggestedFixGroups {
   duplicates: Extract<SuggestedFix, { kind: 'associate' }>[];
   kicks: Extract<SuggestedFix, { kind: 'kick' }>[];
   manual: Extract<SuggestedFix, { kind: 'manual' }>[];
-  fyi: MemberRecord[];
+  fyi: Extract<SuggestedFix, { kind: 'fyi' }>[];
   all: SuggestedFix[];
 }

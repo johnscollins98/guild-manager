@@ -18,11 +18,22 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
     };
 
     records.forEach(member => {
-      if (
-        (member.issues.missingGW2 && !member.issues.over24h) ||
-        (member.issues.invited && !member.issues.overAWeek)
-      ) {
-        groups.fyi.push(member);
+      if (member.issues.missingGW2 && !member.issues.over24h) {
+        groups.fyi.push({
+          key: `fyi-missing-gw2:${member.discordId ?? member.memberId}`,
+          kind: 'fyi',
+          member,
+          message: 'Missing GW2 account, under 24 hours'
+        });
+      }
+
+      if (member.issues.invited && !member.issues.overAWeek) {
+        groups.fyi.push({
+          key: `fyi-invited:${member.discordId ?? member.memberId}`,
+          kind: 'fyi',
+          member,
+          message: 'Invitation not accepted, under a week'
+        });
       }
 
       if (member.issues.unmatchingRoles && member.discordId && member.rank) {
@@ -101,15 +112,21 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
           issue: 'invited',
           member,
           action: 'Review invited member',
-          reason: member.issues.overAWeek
-            ? 'The invitation has been pending for over a week. Follow up with this member or remove them from the guild.'
-            : 'This member has not accepted their invitation.',
+          reason:
+            'The invitation has been pending for over a week. Follow up with this member or remove them from the guild.',
           available: true
         });
       }
     });
 
-    groups.all = [...groups.roles, ...groups.duplicates, ...groups.kicks, ...groups.manual];
+    groups.all = [
+      ...groups.all,
+      ...groups.roles,
+      ...groups.duplicates,
+      ...groups.kicks,
+      ...groups.manual,
+      ...groups.fyi
+    ];
     return groups;
   }, [records, roles, higherRoleMemberIds, unmanageableRoleIds]);
 };

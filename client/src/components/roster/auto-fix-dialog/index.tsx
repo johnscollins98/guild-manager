@@ -44,8 +44,8 @@ const AutoFixDialog = ({ isOpen, onClose, suggestions, roles }: Props) => {
   const { data: reinviteLink } = useDiscordReinviteLink();
 
   const activeFixes = suggestions.all.filter(
-    (fix): fix is Exclude<SuggestedFix, { kind: 'manual' }> =>
-      fix.kind !== 'manual' && fix.available && enabled.includes(fix.key)
+    (fix): fix is Extract<SuggestedFix, { kind: 'role' | 'kick' | 'associate' }> =>
+      fix.kind !== 'manual' && fix.kind !== 'fyi' && fix.available && enabled.includes(fix.key)
   );
   const missingAssociationTarget = activeFixes.some(
     fix => fix.kind === 'associate' && !associationTargets[fix.key]
@@ -88,7 +88,12 @@ const AutoFixDialog = ({ isOpen, onClose, suggestions, roles }: Props) => {
   };
 
   const setGroupEnabled = (fixes: SuggestedFix[], apply: boolean) => {
-    const keys = fixes.filter(fix => fix.available).map(fix => fix.key);
+    const keys = fixes
+      .filter(
+        (fix): fix is Exclude<SuggestedFix, { kind: 'manual' | 'fyi' }> =>
+          fix.kind !== 'manual' && fix.kind !== 'fyi' && fix.available
+      )
+      .map(fix => fix.key);
     setEnabled(old =>
       apply ? [...new Set([...old, ...keys])] : old.filter(key => !keys.includes(key))
     );
@@ -198,7 +203,7 @@ const AutoFixDialog = ({ isOpen, onClose, suggestions, roles }: Props) => {
               }}
             >
               {busy && <LinearProgress sx={{ mb: 2 }} />}
-              {suggestions.all.length === 0 && suggestions.fyi.length === 0 ? (
+              {suggestions.all.length === 0 ? (
                 <Alert severity="success">
                   No supported fixes were found for the current roster issues.
                 </Alert>
@@ -272,7 +277,7 @@ const AutoFixDialog = ({ isOpen, onClose, suggestions, roles }: Props) => {
                   {suggestions.manual.length > 0 && (
                     <ManualActionsSection fixes={suggestions.manual} roles={roles} />
                   )}
-                  {suggestions.fyi.length > 0 && <FyiSection members={suggestions.fyi} />}
+                  {suggestions.fyi.length > 0 && <FyiSection fixes={suggestions.fyi} />}
                 </Stack>
               )}
               {busy && (

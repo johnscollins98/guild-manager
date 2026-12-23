@@ -77,7 +77,7 @@ const ConfirmationDialog = ({
             nameColor =
               getColorFromRole(fix.member.roles[0]?.name, fix.member.roles) ?? 'text.primary';
             detail = `Kick from Discord${reinviteByKick[fix.key] ? ' · Send a re-invite' : ''}`;
-          } else {
+          } else if (fix.kind === 'associate') {
             const selected = fix.options.find(
               option => option.value === associationTargets[fix.key]
             );
