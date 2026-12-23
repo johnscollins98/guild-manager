@@ -18,7 +18,7 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
     };
 
     records.forEach(member => {
-      if (member.issues.missingGW2 && !member.issues.over24h) {
+      if (!member.issues.pending && member.issues.missingGW2 && !member.issues.over24h) {
         groups.fyi.push({
           key: `fyi-missing-gw2:${member.discordId ?? member.memberId}`,
           kind: 'fyi',
@@ -72,7 +72,12 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
         });
       }
 
-      if (member.issues.missingGW2 && member.issues.over24h && member.discordId) {
+      if (
+        !member.issues.pending &&
+        member.issues.missingGW2 &&
+        member.issues.over24h &&
+        member.discordId
+      ) {
         groups.kicks.push({
           key: `kick:${member.discordId}`,
           kind: 'kick',

@@ -138,7 +138,8 @@ export const getExcessDiscordRecords = (
       const joinDate = DateTime.fromISO(discordMember.joined, { zone: 'utc' });
       const topRole = discordMember.roles[0];
       const pending = topRole && topRole.name === 'Pending';
-      const over24h = missingGW2 && DateTime.now().diff(joinDate).toMillis() > 1000 * 60 * 60 * 24;
+      const over24h =
+        missingGW2 && !pending && DateTime.now().diff(joinDate).toMillis() > 1000 * 60 * 60 * 24;
 
       return {
         accountName: discordMember.name ?? 'Unknown',
@@ -150,7 +151,7 @@ export const getExcessDiscordRecords = (
         manualMatch: false,
         avatar: getUserAvatar(discordMember),
         warnings: warnings.filter(w => w.givenTo === discordMember.id),
-        issues: { pending, missingGW2, over24h }
+        issues: { pending, missingGW2: missingGW2 && !pending, over24h }
       };
     });
 };
