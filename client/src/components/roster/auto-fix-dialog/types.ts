@@ -6,11 +6,13 @@ export type SuggestedFix =
   | {
       key: string;
       kind: 'manual';
+      issue: 'missing-discord' | 'pending' | 'invited';
       member: MemberRecord;
       action: string;
       reason: string;
       available: boolean;
     }
+  | { key: string; kind: 'fyi'; member: MemberRecord; message: string }
   | {
       key: string;
       kind: 'associate';
@@ -30,5 +32,6 @@ export interface SuggestedFixGroups {
   duplicates: Extract<SuggestedFix, { kind: 'associate' }>[];
   kicks: Extract<SuggestedFix, { kind: 'kick' }>[];
   manual: Extract<SuggestedFix, { kind: 'manual' }>[];
+  fyi: Extract<SuggestedFix, { kind: 'fyi' }>[];
   all: SuggestedFix[];
 }
