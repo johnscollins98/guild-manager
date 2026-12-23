@@ -20,6 +20,7 @@ import { useDiscordReinviteLink } from '../../../lib/apis/discord-api';
 import { Gw2Icon } from '../../common/gw2-icon';
 import ConfirmationDialog from './confirmation-dialog';
 import DuplicateMatchSection from './duplicate-match-section';
+import FyiSection from './fyi-section';
 import useApplySuggestedFixes from './hooks/use-apply-suggested-fixes';
 import ManualActionsSection from './manual-actions-section';
 import ReinviteControls from './reinvite-controls';
@@ -197,7 +198,7 @@ const AutoFixDialog = ({ isOpen, onClose, suggestions, roles }: Props) => {
               }}
             >
               {busy && <LinearProgress sx={{ mb: 2 }} />}
-              {suggestions.all.length === 0 ? (
+              {suggestions.all.length === 0 && suggestions.fyi.length === 0 ? (
                 <Alert severity="success">
                   No supported fixes were found for the current roster issues.
                 </Alert>
@@ -271,6 +272,7 @@ const AutoFixDialog = ({ isOpen, onClose, suggestions, roles }: Props) => {
                   {suggestions.manual.length > 0 && (
                     <ManualActionsSection fixes={suggestions.manual} roles={roles} />
                   )}
+                  {suggestions.fyi.length > 0 && <FyiSection members={suggestions.fyi} />}
                 </Stack>
               )}
               {busy && (

@@ -13,10 +13,18 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
       duplicates: [],
       kicks: [],
       manual: [],
+      fyi: [],
       all: []
     };
 
     records.forEach(member => {
+      if (
+        (member.issues.missingGW2 && !member.issues.over24h) ||
+        (member.issues.invited && !member.issues.overAWeek)
+      ) {
+        groups.fyi.push(member);
+      }
+
       if (member.issues.unmatchingRoles && member.discordId && member.rank) {
         const role = roles.find(
           candidate => candidate.name.toLowerCase() === member.rank?.toLowerCase()
@@ -86,7 +94,7 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
         });
       }
 
-      if (member.issues.invited && member.discordId) {
+      if (member.issues.invited && member.issues.overAWeek && member.discordId) {
         groups.manual.push({
           key: `manual-invited:${member.discordId}`,
           kind: 'manual',
@@ -95,7 +103,7 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
           action: 'Review invited member',
           reason: member.issues.overAWeek
             ? 'The invitation has been pending for over a week. Follow up with this member or remove them from the guild.'
-            : 'This member has not accepted their invitation. Follow up with them or remove them from the guild.',
+            : 'This member has not accepted their invitation.',
           available: true
         });
       }

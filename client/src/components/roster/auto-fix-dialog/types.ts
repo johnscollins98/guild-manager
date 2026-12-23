@@ -31,5 +31,6 @@ export interface SuggestedFixGroups {
   duplicates: Extract<SuggestedFix, { kind: 'associate' }>[];
   kicks: Extract<SuggestedFix, { kind: 'kick' }>[];
   manual: Extract<SuggestedFix, { kind: 'manual' }>[];
+  fyi: MemberRecord[];
   all: SuggestedFix[];
 }

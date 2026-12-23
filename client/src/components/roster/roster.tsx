@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import type { MemberRecord } from 'server';
+import type { DiscordRole, MemberRecord } from 'server';
 import AutoFixDialog from './auto-fix-dialog';
 import KickModal from './kick-modal';
 import RosterControl from './roster-control';
@@ -101,8 +101,8 @@ const RosterContent = ({
   const suggestions = useSuggestedFixes(roster, discordRoles);
 
   useEffect(() => {
-    onIssueCountChange(suggestions.all.length);
-  }, [onIssueCountChange, suggestions.all.length]);
+    onIssueCountChange(suggestions.all.length + suggestions.fyi.length);
+  }, [onIssueCountChange, suggestions.all.length, suggestions.fyi.length]);
 
   return (
     <Box
