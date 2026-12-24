@@ -104,8 +104,8 @@ const useSuggestedFixes = (records: MemberRecord[], roles: DiscordRole[]): Sugge
           kind: 'manual',
           issue: 'pending',
           member,
-          action: 'Resolve pending member',
-          reason: 'Review this Pending member in Discord and assign the appropriate role.',
+          action: 'Invite pending',
+          reason: 'This member needs to be invited to the guild.',
           available: true
         });
       }
